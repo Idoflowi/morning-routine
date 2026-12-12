@@ -142,6 +142,7 @@ const S=[
 ];
 
 const MIN={breath:'סט אחד × 5 נשימות',plank:'שמאל למטה 3 · ימין 1 × 10 שניות',carry:'יד ימין 45 שניות'};
+const MINL={carry:{name:'Suitcase carry בבית',pts:['הקטלבל ביד ימין, לצד הגוף','צעידה איטית במקום','בכל צעד עוצרים שנייה על רגל שמאל','הגוף לא נוטה ימינה']}};
 
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const lv=store.get('am-levels',{});
@@ -167,15 +168,16 @@ function stopOthers(){[...deck.children].forEach((sl,i)=>{if(i!==idx)sl.querySel
 function card(s,i,n){
  const L=levels(s),k=key(s),cur=Math.min(lv[k]||0,L.length-1),l=L[cur];
  const dose=mode==='min'?MIN[s.id]:l.dose;
+ const ov=mode==='min'&&MINL[s.id]||{},nm=ov.name||l.name,pp=ov.pts||l.pts;
  const vs=l.v.filter(([id])=>V[id]);
  const bt=s.id==='bridge'&&mode!=='min'?`<div class="seg" role="group" aria-label="סוג גשר"><button data-b="0" aria-pressed="${!bridgeFull}">קל · כל יום</button><button data-b="1" aria-pressed="${bridgeFull}">מלא · 2-3 בשבוע</button></div>`:'';
  return `<div class="card${vs.length?' hv':''}"><div class="txt">
 <div class="top"><h2><span class="n">${i+1}</span>${esc(s.n)}</h2><span>${mode==='min'?'':esc(s.t)+' דק׳'}</span></div>
 <div class="en">${esc(s.en)}</div>
 <div class="lv"><span>רמה</span>${L.map((_,j)=>`<button data-l="${j}" aria-pressed="${j===cur}" aria-label="רמה ${j+1}">${j+1}</button>`).join('')}${bt}</div>
-<div class="lname">${esc(l.name)}</div>
+<div class="lname">${esc(nm)}</div>
 <div class="dose">${esc(dose)}</div>
-<ul>${l.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+<ul>${pp.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
 </div>${vs.length?media(vs,0):''}
 </div>`;
 }
