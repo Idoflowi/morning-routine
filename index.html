@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="שגרת בוקר">
+<meta name="theme-color" content="#1d100c">
+<title>שגרת בוקר</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d100c;--panel:#2a1813;--line:#47291f;--ink:#f3e2cc;--mute:#bf9f88;--acc:#ff8f62;--acc-ink:#2a120a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Heebo,"Arial Hebrew",Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px max(4vw,16px) 6px}
+h1{margin:0;font-size:clamp(24px,3.4vw,32px);font-weight:800;line-height:1.05}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;padding:10px 18px;min-height:44px;border-radius:999px;color:var(--mute);font-weight:600;font-size:16px}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+#strip{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px) 10px;scrollbar-width:none}
+#strip::-webkit-scrollbar{display:none}
+#strip button{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font-size:15px;white-space:nowrap}
+#strip button b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--panel);font-size:14px}
+#strip button.on{border-color:var(--acc);color:var(--ink)}
+#strip button.on b{background:var(--acc);color:var(--acc-ink)}
+#deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:8px max(4vw,16px) 24px}
+.card{max-width:1180px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,3.5vw,40px)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--mute);font-size:17px}
+.top .n{color:var(--acc);margin-inline-end:.35em}
+h2{margin:0;color:var(--ink);font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:800}
+.en{color:var(--mute);font-size:16px;margin-top:4px;direction:ltr;text-align:right}
+.lv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px}
+.lv span{color:var(--mute);font-size:16px;margin-inline-end:4px}
+.lv button{min-width:52px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:none;font-weight:800;font-size:20px;color:var(--mute)}
+.lv button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lv .seg button{min-width:0;min-height:44px;border:0;font-size:16px;font-weight:600}
+.lv .seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+.lv .seg{margin-inline-start:auto}
+.lname{margin-top:18px;font-size:clamp(22px,3vw,26px);font-weight:600}
+.dose{margin-top:6px;font-size:clamp(24px,3.6vw,32px);font-weight:800;color:var(--acc);line-height:1.25}
+ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+li{position:relative;padding-inline-start:26px;font-size:clamp(19px,2.6vw,22px);line-height:1.4}
+li::before{content:"";position:absolute;inset-inline-start:4px;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.media{margin-top:22px;display:grid;gap:10px;align-content:start}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{min-height:44px;padding:6px 18px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:600;font-size:16px}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.player{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#120906;border:1px solid var(--line)}
+.player.fb{aspect-ratio:9/16;width:min(100%,calc(62vh*9/16));justify-self:center}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.poster{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:#120906;display:grid;place-items:center}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.poster .pl{position:relative;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--acc);color:var(--acc-ink)}
+.poster .pl svg{width:30px;height:30px;fill:currentColor;transform:scaleX(-1);margin-inline-end:-4px}
+.poster small{position:absolute;bottom:14px;inset-inline:0;color:var(--mute);font-size:15px}
+.out{justify-self:start;color:var(--mute);font-size:15px;padding:6px 2px}
+@media(min-width:900px){.card.hv{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:36px}.card.hv>.txt{grid-column:1}.card.hv>.media{grid-column:2;grid-row:1;margin-top:0}}
+footer{display:flex;align-items:center;gap:12px;padding:10px max(4vw,16px) 14px}
+footer .nav{min-height:56px;padding:0 26px;border-radius:18px;border:1px solid var(--line);background:var(--panel);font-weight:800;font-size:19px}
+footer .nav:disabled{opacity:.35}
+footer .nav.next{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+footer p{flex:1;margin:0;text-align:center;color:var(--mute);font-size:14px;line-height:1.35}
+.end{max-width:1180px;margin:0 auto;text-align:center;padding:12vh 16px}
+.end h2{font-size:clamp(40px,7vw,64px)}
+.end p{color:var(--mute);font-size:20px}
+@media(max-height:820px){.card{padding:20px 28px}.lv{margin-top:14px}.lname{margin-top:12px}ul{margin-top:12px;gap:6px}.media{margin-top:14px}}
+@media(max-width:560px){footer p{display:none}footer{justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<h1>שגרת בוקר</h1>
+<div class="seg" role="group" aria-label="גרסה">
+<button id="m-full" aria-pressed="true">מלאה · 20 דק׳</button>
+<button id="m-min" aria-pressed="false">מינימום · 3 דק׳</button>
+</div>
+</header>
+<nav id="strip" aria-label="תרגילים"></nav>
+<main id="deck"></main>
+<footer>
+<button class="nav" id="prev">הקודם</button>
+<p>שמאל תמיד ראשון · סחרחורת, נימול ביד או צביטה חדה בגב ← עוצרים</p>
+<button class="nav next" id="next">הבא ←</button>
+</footer>
+</div>
+<script>
+{
+const V={"breath-1": "https://www.youtube.com/watch?v=DVDBBYeGLsg", "breath-2": "https://www.youtube.com/watch?v=GkTuLNYLsuY", "breath-3": "https://www.youtube.com/watch?v=AV3Yx7IVq_M", "hip-1": "https://www.youtube.com/watch?v=vjCyRsyXU-o", "hip-2": "https://www.youtube.com/watch?v=9svtEV4vkp0", "hip-3": "https://www.youtube.com/watch?v=ejaC0QxtzN0", "thoracic-1": "https://www.youtube.com/watch?v=7CQc5JpyZso", "thoracic-2": "https://www.youtube.com/watch?v=SSbNoL5C6ic", "scap-1": "https://www.youtube.com/watch?v=QdGTI4Lshg4", "scap-2": "https://www.youtube.com/watch?v=bYsgk9SrJ48", "neck-1": "https://www.youtube.com/watch?v=yfniaB6XqdE", "neck-2": "https://www.youtube.com/watch?v=RGhysB5o9Ok", "neck-3": "https://www.youtube.com/watch?v=2QFErm7aUNM", "plank-1": "https://www.youtube.com/watch?v=eRygfYEe1hs", "plank-2": "https://www.youtube.com/watch?v=Om3M4ezJvSM", "plank-3": "https://www.youtube.com/watch?v=vvgH3S0VyG0", "bridge-1": "https://www.youtube.com/watch?v=Zr2RLjIjCN0", "bridge-2": "https://www.youtube.com/watch?v=fUOB9VcyvYo", "bridge-3": "https://www.youtube.com/watch?v=AJmROVEXi4I", "wheel-0": "https://www.youtube.com/watch?v=KiTGo4L4Bgg", "wheel-1": "https://www.youtube.com/watch?v=_AGGTN25fjs", "wheel-2": "https://www.youtube.com/watch?v=otoDVplyg9w&t=45s", "carry-1": "https://www.youtube.com/watch?v=3RKKnZhhelE", "carry-2": "https://www.youtube.com/watch?v=5LxGhM6uqxk", "carry-3": "https://www.youtube.com/watch?v=9xUakWLqQkE", "hip-reel": "https://www.facebook.com/reel/26238780592422015", "wheel-3": "https://www.youtube.com/watch?v=5BFVySqTPaA"};
+
+const S=[
+{id:'breath',n:'נשימה 90/90',en:'90/90 breathing',t:'2:00',L:[
+ {name:'רגליים על הקיר',dose:'3 סטים × 5 נשימות',pts:['על הגב, כפות הרגליים על הקיר, ירכיים וברכיים ב-90°','העקבים מושכים את הקיר למטה, הגב התחתון נצמד למזרן','שאיפה מהאף 4 שניות, נשיפה 6, עצירה 3'],v:[['breath-1','סרטון']]},
+ {name:'בלוק בין הברכיים',dose:'3 סטים × 5 נשימות',pts:['אותה תנוחה, בלוק יוגה בין הברכיים','לוחצים את הבלוק והישבן עולה סנטימטר','נשיפה מלאה עד שהצלעות יורדות'],v:[['breath-2','סרטון']]},
+ {name:'Dead bug עם נשיפה',dose:'3 × 6 לכל צד',pts:['על הגב, ידיים וברכיים למעלה','יד ורגל נגדיות נשלחות החוצה בנשיפה ארוכה','הגב התחתון לא עוזב את המזרן'],v:[['breath-3','סרטון']]}]},
+{id:'hip',n:'גליל וקיר',en:'Foam roller wall · single leg',t:'3:30',L:[
+ {name:'החזקה על רגל אחת',dose:'שמאל 6 · ימין 3 × 10 שניות',pts:['הגליל בין הקיר לצד הפנימי של הברך העומדת','הברך החופשית מורמת לפנים','האגן ישר מול המראה, והגליל לא נופל','קשת כף הרגל מורמת'],v:[['hip-reel','סרטון']]},
+ {name:'Hip airplane',dose:'שמאל 6 · ימין 3 חזרות איטיות',pts:['אותה הצבה, הגו נוטה קדימה','האגן והגו נסגרים פנימה ונפתחים החוצה כגוש אחד','הברך העומדת פונה קדימה כל הזמן'],v:[['hip-reel','סרטון'],['hip-2','הסבר']]},
+ {name:'Single-leg RDL',dose:'שמאל 8 · ימין 4',pts:['אותה הצבה, הקטלבל ביד הנגדית לרגל העומדת','כפיפה מהירך, גב ישר','האגן מאוזן ולא נפתח לצד'],v:[['hip-reel','סרטון'],['hip-3','הסבר']]}]},
+{id:'thoracic',n:'גב עליון על הגליל',en:'Thoracic extension',t:'2:00',L:[
+ {name:'ידיים מאחורי הראש',dose:'2 × 15 איטיות',pts:['הגליל לרוחב מתחת לשכמות, הישבן על הרצפה','צלעות למטה, נשענים אחורה מעל הגליל','בין הסטים הגליל זז מעט למעלה'],v:[['thoracic-1','סרטון']]},
+ {name:'מקל מעל הראש',dose:'2 × 12 איטיות',pts:['אותה תנוחה, מקל בידיים ישרות מעל הראש','המקל יורד מאחור בלי שהצלעות קופצות'],v:[['thoracic-2','סרטון']]},
+ {name:'מקל והחזקה',dose:'3 נקודות × 3 נשימות',pts:['מקל מעל הראש','בכל נקודה בגב: לסוף הטווח ונשארים 3 נשימות','נשיפה ארוכה מורידה עוד קצת'],v:[['thoracic-2','סרטון']]}]},
+{id:'scap',n:'שכמות',en:'Prone Y-T-W',t:'2:00',L:[
+ {name:'Y-T-W',dose:'2 סבבים × 5 לכל אות',pts:['על הבטן, המצח על המזרן','הידיים ב-Y, אחר כך T, אחר כך W','שכמות אחורה ולמטה, כתפיים רחוקות מהאוזניים'],v:[['scap-1','סרטון']]},
+ {name:'Y-T-W עם עצירה',dose:'2 סבבים × 5, עצירה 3 שניות',pts:['עצירה של 3 שניות למעלה בכל חזרה','סנטר אסוף, המצח מורם סנטימטר'],v:[['scap-1','סרטון']]},
+ {name:'Y-T-W עם משקל קל',dose:'2 סבבים × 5, עצירה 3 שניות',pts:['בקבוק מים קטן בכל יד','אותם דגשים, בלי להתקשת בגב'],v:[['scap-1','סרטון']]}]},
+{id:'neck',n:'צוואר',en:'Chin tuck · neck isometrics',t:'2:30',L:[
+ {name:'Chin tuck ויד',dose:'6 × 10 שניות · ואז 2 × 8 שניות לכל כיוון',pts:['על הגב: הסנטר פנימה, העורף מתארך','לוחצים את הראש לתוך היד: קדימה, אחורה, ימינה, שמאלה','הראש לא זז, מאמץ בינוני'],v:[['neck-1','Chin tuck'],['neck-3','איזומטריה']]},
+ {name:'הרמת ראש ופד בקיר',dose:'6 × 10 שניות · ואז 2 × 10 שניות לכל כיוון',pts:['סנטר אסוף, הראש עולה סנטימטר מהמזרן','הפד בין הראש לקיר, 4 כיוונים','הסנטר לא בורח קדימה'],v:[['neck-2','הרמת ראש'],['neck-3','איזומטריה']]},
+ {name:'פד בקיר, עומס גבוה',dose:'3 × 10 שניות לכל כיוון',pts:['הרגליים רחוקות יותר מהקיר, יותר משקל על הראש','מאמץ חזק, בלי כאב','גשר ראש רק אחרי 4-6 שבועות כאן בלי כאב או סחרחורת'],v:[['neck-3','סרטון']]}]},
+{id:'plank',n:'Side plank',en:'Side plank',t:'2:30',L:[
+ {name:'על האמה',dose:'שמאל למטה 6 · ימין 3 × 10 שניות',pts:['קו ישר מהראש לעקבים, האגן גבוה','קשה? ברכיים כפופות'],v:[['plank-1','סרטון']]},
+ {name:'עם הרמת רגל',dose:'שמאל למטה 6 · ימין 3 × 10 שניות',pts:['באותה תנוחה הרגל העליונה עולה','האגן לא מסתובב קדימה'],v:[['plank-2','סרטון']]},
+ {name:'Copenhagen',dose:'רגל שמאל על הספה 4 · ימין 2 × 10 שניות',pts:['הברך העליונה על ספה או כיסא','האגן עולה לקו ישר','הרגל התחתונה באוויר'],v:[['plank-3','סרטון']]}]},
+{id:'bridge',n:'גשר',en:'Bridge',t:'3:30',
+ easy:[
+ {name:'Glute bridge עם גומייה',dose:'5 × 10 שניות · ואז רגל אחת: שמאל 4 · ימין 2',pts:['גומייה מעל הברכיים, דוחפים החוצה','עצם הזנב מגולגלת פנימה, סנטר אסוף','הישבן עובד, לא הגב'],v:[['bridge-1','סרטון']]},
+ {name:'רגל אחת',dose:'שמאל 6 · ימין 3 × 10 שניות',pts:['רגל אחת על הרצפה, השנייה מורמת','האגן לא צונח לצד הרגל המורמת'],v:[['bridge-2','סרטון']]},
+ {name:'רגליים מוגבהות',dose:'5 × 10 שניות · ואז רגל אחת: שמאל 4 · ימין 2',pts:['העקבים על ספה או על מדרגות הטריז','זנב פנימה, סנטר אסוף'],v:[['bridge-3','סרטון']]}],
+ full:[
+ {name:'רגליים מוגבהות, ברכיים כפופות',dose:'הכנה · ואז 3 החזקות × 10-15 שניות',pts:['הכנה: כריעה על ברך אחת, 30 שניות לכל צד, ישבן מכווץ','רגליים על משטח יציב שצמוד לקיר','מרפקים נעולים, צוואר ארוך'],v:[['wheel-0','הכנה'],['wheel-1','גשר']]},
+ {name:'חזה מעל הידיים',dose:'הכנה · ואז 3 החזקות × 15 שניות',pts:['הכנה: כריעה על ברך אחת, 30 שניות לכל צד','החזה נדחף לכיוון הקיר שמאחורי הידיים','הקשת עוברת לגב העליון ולכתפיים'],v:[['wheel-0','הכנה'],['wheel-2','גשר']]},
+ {name:'רגליים ישרות',dose:'הכנה · ואז 3 החזקות × 10-15 שניות',pts:['הכנה: כריעה על ברך אחת, 30 שניות לכל צד','רק כשרמה 2 נקייה','הרגליים מתיישרות על המשטח','צביטה בגב התחתון ← חוזרים רמה'],v:[['wheel-0','הכנה'],['wheel-3','גשר']]}]},
+{id:'carry',n:'נשיאת קטלבל',en:'Kettlebell carry',t:'1:30',L:[
+ {name:'Suitcase carry',dose:'יד ימין 60 שניות · יד שמאל 30',pts:['הקטלבל ביד לצד הגוף','הליכה זקופה או צעידה במקום','הגוף לא נוטה לצד המשקל'],v:[['carry-1','סרטון']]},
+ {name:'Rack carry',dose:'יד ימין 60 שניות · יד שמאל 30',pts:['הקטלבל בגובה הכתף, מרפק צמוד','צלעות למטה, בלי להתקשת לאחור'],v:[['carry-2','סרטון']]},
+ {name:'Bottom-up carry',dose:'יד ימין 45 שניות · יד שמאל 20',pts:['הקטלבל הפוך, התחתית למעלה','אחיזה חזקה, האמה זקופה','צעדים איטיים'],v:[['carry-3','סרטון']]}]}
+];
+
+const MIN={breath:'סט אחד × 5 נשימות',plank:'שמאל למטה 3 · ימין 1 × 10 שניות',carry:'יד ימין 45 שניות'};
+
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const lv=store.get('am-levels',{});
+let mode=store.get('am-mode','full');
+let bridgeFull=false;
+let idx=0;
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const play='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg>';
+const deck=document.getElementById('deck'),strip=document.getElementById('strip');
+
+const list=()=>mode==='min'?S.filter(s=>MIN[s.id]):S;
+const key=s=>s.id==='bridge'?(bridgeFull?'bridge-full':'bridge'):s.id;
+const levels=s=>s.id==='bridge'?(bridgeFull?s.full:s.easy):s.L;
+
+function vi(k){const u=V[k];if(/facebook\.com/.test(u))return{fb:1,u};const m=u.match(/[?&]v=([\w-]{11})/),t=u.match(/[?&]t=(\d+)/);return{id:m&&m[1],st:t?+t[1]:0,u}}
+function poster(k){const v=vi(k);return `<button class="poster" data-p="${esc(k)}" aria-label="ניגון">${v.fb?'<small>Facebook</small>':`<img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy">`}<span class="pl">${play}</span></button>`}
+function frame(k){const v=vi(k);const src=v.fb?`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(v.u)}&show_text=false&autoplay=true&width=360`:`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1${v.st?'&start='+v.st:''}`;return `<iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="סרטון"></iframe>`}
+function media(vs,j){const k=vs[j][0],v=vi(k);
+ return `<div class="media" data-vs="${esc(vs.map(x=>x[0]+'|'+x[1]).join(','))}">${vs.length>1?`<div class="tabs">${vs.map(([,lab],x)=>`<button data-t="${x}" aria-pressed="${x===j}">${esc(lab)}</button>`).join('')}</div>`:''}<div class="player${v.fb?' fb':''}" data-k="${esc(k)}">${poster(k)}</div><a class="out" href="${esc(v.u)}" target="_blank" rel="noopener">פתיחה ב${v.fb?'פייסבוק':'יוטיוב'} ←</a></div>`}
+function stopOthers(){[...deck.children].forEach((sl,i)=>{if(i!==idx)sl.querySelectorAll('.player iframe').forEach(f=>{const p=f.parentNode;p.innerHTML=poster(p.dataset.k)})})}
+
+function card(s,i,n){
+ const L=levels(s),k=key(s),cur=Math.min(lv[k]||0,L.length-1),l=L[cur];
+ const dose=mode==='min'?MIN[s.id]:l.dose;
+ const vs=l.v.filter(([id])=>V[id]);
+ const bt=s.id==='bridge'&&mode!=='min'?`<div class="seg" role="group" aria-label="סוג גשר"><button data-b="0" aria-pressed="${!bridgeFull}">קל · כל יום</button><button data-b="1" aria-pressed="${bridgeFull}">מלא · 2-3 בשבוע</button></div>`:'';
+ return `<div class="card${vs.length?' hv':''}"><div class="txt">
+<div class="top"><h2><span class="n">${i+1}</span>${esc(s.n)}</h2><span>${mode==='min'?'':esc(s.t)+' דק׳'}</span></div>
+<div class="en">${esc(s.en)}</div>
+<div class="lv"><span>רמה</span>${L.map((_,j)=>`<button data-l="${j}" aria-pressed="${j===cur}" aria-label="רמה ${j+1}">${j+1}</button>`).join('')}${bt}</div>
+<div class="lname">${esc(l.name)}</div>
+<div class="dose">${esc(dose)}</div>
+<ul>${l.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+</div>${vs.length?media(vs,0):''}
+</div>`;
+}
+
+function render(){
+ const ls=list(),n=ls.length;
+ deck.innerHTML=ls.map((s,i)=>`<section class="slide" data-id="${s.id}" aria-label="${esc(s.n)}">${card(s,i,n)}</section>`).join('')+
+  `<section class="slide" data-id="end" aria-label="סיום"><div class="end"><h2>סיימת</h2><p>${mode==='min'?'גרסת המינימום נחשבת ביצוע מלא.':'סימון על הדף, ונתראה מחר.'}</p></div></section>`;
+ strip.innerHTML=ls.map((s,i)=>`<button data-i="${i}"><b>${i+1}</b>${esc(s.n)}</button>`).join('');
+ document.getElementById('m-full').setAttribute('aria-pressed',mode==='full');
+ document.getElementById('m-min').setAttribute('aria-pressed',mode==='min');
+ idx=0;deck.scrollLeft=0;mark();
+}
+
+function redraw(id){
+ const ls=list(),i=ls.findIndex(s=>s.id===id),sec=deck.querySelector(`[data-id="${id}"]`);
+ if(sec&&i>-1)sec.innerHTML=card(ls[i],i,ls.length);
+}
+
+function mark(){
+ const total=deck.children.length;stopOthers();
+ strip.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===idx));
+ const on=strip.querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
+ document.getElementById('prev').disabled=idx===0;
+ const nx=document.getElementById('next');nx.disabled=idx>=total-1;nx.textContent=idx===total-2?'סיום ←':'הבא ←';
+}
+
+function go(i){
+ const sl=deck.children;i=Math.max(0,Math.min(sl.length-1,i));
+ deck.scrollTo({left:-i*deck.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ idx=i;mark();wake();
+}
+
+let t;
+deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(Math.abs(deck.scrollLeft)/deck.clientWidth);if(i!==idx){idx=i;mark()}},80)});
+
+deck.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const id=b.closest('.slide').dataset.id,s=S.find(x=>x.id===id);if(!s)return;
+ if(b.dataset.l!=null){lv[key(s)]=+b.dataset.l;store.set('am-levels',lv);redraw(id)}
+ if(b.dataset.b!=null){bridgeFull=b.dataset.b==='1';redraw(id)}
+ if(b.dataset.p!=null){b.parentNode.innerHTML=frame(b.dataset.p);wake()}
+ if(b.dataset.t!=null){const m=b.closest('.media'),vs=m.dataset.vs.split(',').map(x=>x.split('|'));const nm=document.createElement('div');nm.innerHTML=media(vs,+b.dataset.t);const fresh=nm.firstElementChild;m.replaceWith(fresh);const p=fresh.querySelector('.player');p.innerHTML=frame(p.dataset.k);wake()}
+});
+strip.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+document.getElementById('prev').addEventListener('click',()=>go(idx-1));
+document.getElementById('next').addEventListener('click',()=>go(idx+1));
+document.getElementById('m-full').addEventListener('click',()=>{mode='full';store.set('am-mode',mode);render()});
+document.getElementById('m-min').addEventListener('click',()=>{mode='min';store.set('am-mode',mode);render()});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(idx+1);if(e.key==='ArrowRight')go(idx-1)});
+addEventListener('resize',()=>deck.scrollTo({left:-idx*deck.clientWidth}));
+
+let lock=null;
+async function wake(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&lock===null)wake()});
+
+render();
+}
+</script>
+</body>
+</html>
